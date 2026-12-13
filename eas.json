@@ -10,6 +10,10 @@
     },
     "preview": {
       "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://saude-recife-back.onrender.com",
+        "EXPO_PUBLIC_MODO_DEMO": "false"
+      },
       "android": {
         "buildType": "apk"
       }
