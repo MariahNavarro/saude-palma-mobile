@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ActivityIndicator, Text, View } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
@@ -13,11 +14,13 @@ import HorarioScreen from '../screens/HorarioScreen'
 import ConfirmacaoScreen from '../screens/ConfirmacaoScreen'
 import TriagemScreen from '../screens/TriagemScreen'
 import BuscarScreen from '../screens/BuscarScreen'
+import Icone from '../components/Icone'
+import { fontes } from '../temaPwa'
 import { cores, fonte } from '../theme'
 
 const Stack = createNativeStackNavigator()
 const Tabs = createBottomTabNavigator()
-const opcoesCab = { headerTintColor: cores.verdeEscuro, headerTitleStyle: { fontWeight: '700' }, headerBackTitle: 'Voltar' }
+const opcoesCab = { headerStyle: { backgroundColor: cores.verde }, headerTintColor: cores.branco, headerTitleAlign: 'center', headerTitleStyle: { fontFamily: fontes.titulo, fontSize: 22 }, headerBackTitle: 'Voltar' }
 
 function FluxoInicio() {
   return (
@@ -33,22 +36,25 @@ function FluxoInicio() {
   )
 }
 
-const glifo = (g) => ({ color }) => <Text style={{ fontSize: 22, color }}>{g}</Text>
+const icone = (nome) => ({ color }) => <Icone nome={nome} cor={color} tamanho={32} />
 
 function AbasPaciente() {
+  const { bottom } = useSafeAreaInsets()
   return (
     <Tabs.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.verde,
-        tabBarInactiveTintColor: cores.cinza,
-        tabBarLabelStyle: { fontSize: fonte.pequena, fontWeight: '600' },
-        tabBarStyle: { height: 68, paddingBottom: 8, paddingTop: 6 },
+        tabBarActiveTintColor: cores.verdeEscuro,
+        tabBarInactiveTintColor: cores.preto,
+        tabBarActiveBackgroundColor: cores.verdeClaro,
+        tabBarLabelStyle: { fontSize: 14, fontFamily: fontes.baseSemi },
+        tabBarItemStyle: { borderRadius: 20, marginHorizontal: 6, overflow: 'hidden' },
+        tabBarStyle: { height: 76 + bottom, paddingBottom: bottom + 4, paddingTop: 4 },
       }}
     >
-      <Tabs.Screen name="Inicio" component={FluxoInicio} options={{ title: 'Início', tabBarIcon: glifo('⌂') }} />
-      <Tabs.Screen name="Consultas" component={ConsultasScreen} options={{ tabBarIcon: glifo('◷') }} />
-      <Tabs.Screen name="Perfil" component={PerfilScreen} options={{ tabBarIcon: glifo('☺') }} />
+      <Tabs.Screen name="Inicio" component={FluxoInicio} options={{ title: 'Início', tabBarIcon: icone('inicio') }} />
+      <Tabs.Screen name="Consultas" component={ConsultasScreen} options={{ tabBarIcon: icone('consultas') }} />
+      <Tabs.Screen name="Perfil" component={PerfilScreen} options={{ tabBarIcon: icone('perfil') }} />
     </Tabs.Navigator>
   )
 }

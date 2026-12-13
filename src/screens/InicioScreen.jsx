@@ -7,6 +7,9 @@ import { buscarPerfilPaciente } from '../services/gestaoService'
 import { Estado } from '../components/Basicos'
 import { enderecoClinica, iniciais, partesData } from '../utils/datas'
 import { cores, fonte, raio } from '../theme'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import Icone from '../components/Icone'
+import { cores as pwa, fontes, sombra } from '../temaPwa'
 
 export default function InicioScreen({ navigation }) {
   const { usuario } = useAuth()
@@ -42,6 +45,7 @@ export default function InicioScreen({ navigation }) {
   const dois = exibicao.trim().split(/\s+/).slice(0, 2).join(' ')
 
   return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: cores.branco }}>
     <ScrollView contentContainerStyle={e.tela}>
       <View style={e.topo}>
         <View style={e.avatar}><Text style={e.avatarTxt}>{iniciais(exibicao)}</Text></View>
@@ -51,17 +55,26 @@ export default function InicioScreen({ navigation }) {
         </View>
       </View>
 
+      <Pressable style={e.busca} accessibilityRole="button" onPress={() => navigation.navigate('Buscar')}>
+        <Icone nome="lupa" cor={pwa.cinzaTexto} />
+        <Text style={e.buscaTxt} numberOfLines={1}>Procurar clínica ou especialidade</Text>
+      </Pressable>
+
       <View style={e.atalhos}>
-        <Pressable style={e.atalho} accessibilityRole="button" onPress={() => navigation.navigate('Especialidade')}>
-          <Text style={e.atalhoTxt}>Marcar{'\n'}Consulta</Text>
-        </Pressable>
-        <Pressable style={e.atalho} accessibilityRole="button" onPress={() => navigation.navigate('Triagem')}>
-          <Text style={e.atalhoTxt}>Triagem{'\n'}com IA</Text>
-        </Pressable>
+        {[
+          ['prancheta', 'Marcar\nConsulta', 'Especialidade'],
+          ['hospital', 'Minhas\nConsultas', 'Consultas'],
+        ].map(([icone, rotulo, rota]) => (
+          <Pressable key={rota} style={e.atalho} accessibilityRole="button" onPress={() => navigation.navigate(rota)}>
+            <Icone nome={icone} cor={cores.branco} tamanho={56} />
+            <Text style={e.atalhoTxt}>{rotulo}</Text>
+          </Pressable>
+        ))}
       </View>
-      <Text style={e.triagemSub}>Descreva seus sintomas para a triagem inicial</Text>
-      <Pressable style={e.buscar} accessibilityRole="button" accessibilityLabel="Buscar clínica, profissional ou especialidade" onPress={() => navigation.navigate('Buscar')}>
-        <Text style={e.buscarTxt}>Buscar clínica, profissional ou especialidade</Text>
+
+      <Pressable style={e.triagem} accessibilityRole="button" onPress={() => navigation.navigate('Triagem')}>
+        <Text style={e.triagemTitulo}>Pré-triagem</Text>
+        <Text style={e.triagemSub}>Descreva seus sintomas para receber orientação inicial</Text>
       </Pressable>
 
       <Text style={e.secao} accessibilityRole="header">Sua próxima consulta</Text>
@@ -86,29 +99,32 @@ export default function InicioScreen({ navigation }) {
         </View>
       ) : null}
     </ScrollView>
+    </SafeAreaView>
   )
 }
 
 const e = StyleSheet.create({
-  tela: { padding: 24, backgroundColor: cores.branco, flexGrow: 1 },
-  topo: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 24 },
-  avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: cores.verde, alignItems: 'center', justifyContent: 'center' },
-  avatarTxt: { color: cores.branco, fontSize: fonte.corpo, fontWeight: '700' },
-  bemvindo: { fontSize: fonte.pequena, color: cores.cinza },
-  nome: { fontSize: fonte.titulo, fontWeight: '700', color: cores.verdeEscuro },
-  buscar: { minHeight: 56, marginTop: 14, borderWidth: 2, borderColor: cores.verde, borderRadius: raio, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  buscarTxt: { fontSize: fonte.corpo, fontWeight: '700', color: cores.verde, textAlign: 'center' },
-  atalhos: { flexDirection: 'row', gap: 14 },
-  atalho: { flex: 1, minHeight: 110, backgroundColor: cores.verdeClaro, borderRadius: raio, alignItems: 'center', justifyContent: 'center', padding: 12 },
-  atalhoTxt: { fontSize: fonte.corpo, fontWeight: '700', color: cores.verdeEscuro, textAlign: 'center' },
-  triagemSub: { fontSize: fonte.pequena, color: cores.cinza, marginTop: 8, marginBottom: 24 },
-  secao: { fontSize: fonte.corpo + 2, fontWeight: '700', color: cores.verdeEscuro, marginBottom: 12 },
-  vazio: { fontSize: fonte.corpo, color: cores.cinza },
-  cartao: { borderWidth: 2, borderColor: cores.verde, borderRadius: raio, padding: 16 },
-  status: { alignSelf: 'flex-start', backgroundColor: cores.verde, color: cores.branco, fontWeight: '700', fontSize: fonte.pequena, paddingHorizontal: 10, paddingVertical: 2, borderRadius: 6, marginBottom: 12 },
-  data: { width: 64, alignItems: 'center', backgroundColor: cores.verdeClaro, borderRadius: raio, paddingVertical: 8 },
-  dataMes: { fontSize: fonte.pequena, fontWeight: '700', color: cores.verdeEscuro },
-  dataDia: { fontSize: 28, fontWeight: '700', color: cores.verdeEscuro },
-  medico: { fontSize: fonte.corpo, fontWeight: '700', color: cores.preto },
-  txt: { fontSize: fonte.pequena + 1, color: cores.cinza },
+  tela: { paddingHorizontal: 27, paddingVertical: 24, flexGrow: 1 },
+  topo: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 24 },
+  avatar: { width: 67, height: 67, borderRadius: 34, backgroundColor: cores.verdeClaro, alignItems: 'center', justifyContent: 'center' },
+  avatarTxt: { color: cores.verdeEscuro, fontSize: 24, fontFamily: fontes.tituloNegrito },
+  bemvindo: { fontSize: 17, color: pwa.cinzaSaudacao, fontFamily: fontes.tituloNegrito },
+  nome: { fontSize: 24, fontFamily: fontes.titulo, color: cores.preto },
+  busca: { height: 60, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, borderRadius: raio, backgroundColor: pwa.campoFundo, marginBottom: 24 },
+  buscaTxt: { flex: 1, fontSize: fonte.corpo, fontFamily: fontes.baseSemi, color: pwa.cinzaTexto },
+  atalhos: { flexDirection: 'row', gap: 16, marginBottom: 24 },
+  atalho: { ...sombra, flex: 1, minHeight: 170, gap: 14, padding: 12, backgroundColor: cores.verde, borderRadius: raio, alignItems: 'center', justifyContent: 'center' },
+  atalhoTxt: { fontSize: 22, lineHeight: 26, fontFamily: fontes.baseNegrito, color: cores.branco, textAlign: 'center' },
+  triagem: { minHeight: 117, paddingHorizontal: 28, paddingVertical: 24, borderRadius: raio, backgroundColor: pwa.verdeTriagem, marginBottom: 24 },
+  triagemTitulo: { fontSize: 26, fontFamily: fontes.baseNegrito, color: cores.branco },
+  triagemSub: { fontSize: 16, marginTop: 8, maxWidth: 220, fontFamily: fontes.titulo, color: cores.branco },
+  secao: { alignSelf: 'flex-start', fontSize: 20, fontFamily: fontes.tituloNegrito, borderBottomWidth: 3, borderBottomColor: pwa.azulSublinhado, paddingBottom: 8, marginBottom: 20 },
+  vazio: { fontSize: fonte.corpo, fontFamily: fontes.base, color: pwa.cinzaTexto },
+  cartao: { ...sombra, backgroundColor: cores.branco, borderLeftWidth: 20, borderLeftColor: pwa.bordaConsulta, borderRadius: 14, padding: 18 },
+  status: { alignSelf: 'flex-end', backgroundColor: '#dcfce7', color: '#166534', fontFamily: fontes.tituloNegrito, fontSize: 13, paddingHorizontal: 12, paddingVertical: 3, borderRadius: 14, marginBottom: 8 },
+  data: { minWidth: 56, alignItems: 'center' },
+  dataMes: { fontSize: 20, fontFamily: fontes.tituloNegrito, color: cores.verdeEscuro },
+  dataDia: { fontSize: 28, fontFamily: fontes.tituloNegrito },
+  medico: { fontSize: 20, fontFamily: fontes.tituloNegrito },
+  txt: { fontSize: 16, fontFamily: fontes.base, color: pwa.azulTexto },
 })
